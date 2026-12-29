@@ -16,8 +16,6 @@
 <meta property="og:url" content="https://vilceknenad1.github.io/nivdesign2/">
 <meta property="og:image" content="https://vilceknenad1.github.io/nivdesign2/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" as="image" href="scene/lamp-off.webp">
-<link rel="preload" as="image" href="scene/lamp-on.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
 <style>
@@ -55,17 +53,12 @@ header div{display:flex;gap:4px}
 #bar button:disabled{opacity:.35;cursor:default}
 #bar output{min-width:9ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--dim);font-size:15px}
 #fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 45%,#000a 115%)}
-/* lampa: visi ugasena dok se sajt ucitava, zatreperi, pa se podigne */
-#lamp{position:fixed;z-index:1;left:50%;top:0;height:min(52vh,480px);aspect-ratio:640/1000;transform:translateX(-50%);pointer-events:none}
-#lamp img{position:absolute;inset:0;width:100%;height:100%}
-#lamp::after{content:"";position:absolute;left:50%;top:86%;width:300%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#ffdca866,#ffd49a22 35%,#0000 72%);opacity:0}
-#lit{opacity:var(--warm,0);transition:opacity .5s}
-.ready #lamp{animation:lift 1.1s 1.35s cubic-bezier(.6,0,.3,1) forwards}
-.ready #lit,.ready #lamp::after{animation:lit .95s linear both}
-.ready #gl{animation:lit .95s linear both}
-@keyframes lit{0%{opacity:0}5%{opacity:.75}9%{opacity:.1}22%{opacity:.06}26%{opacity:.85}32%{opacity:.25}46%{opacity:.3}50%{opacity:1}56%{opacity:.7}64%,100%{opacity:1}}
-@keyframes lift{to{transform:translate(-50%,-112%);visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.ready #lamp{display:none}.ready #gl{opacity:1}}
+/* stona lampa se pali: prvo jedva vidljiv sto, pa treperenje, pa puno svetlo */
+.ready #gl{animation:lit 1.5s linear both}
+@keyframes lit{0%{opacity:0}18%,38%{opacity:.1}41%{opacity:.7}45%{opacity:.16}56%{opacity:.12}60%{opacity:.85}65%{opacity:.42}74%{opacity:.46}78%{opacity:1}84%{opacity:.78}92%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ready #gl{opacity:1}}
+.ready #load{display:none}
+.open header{background:linear-gradient(#000 40%,#0000);padding-bottom:52px}
 @media(max-aspect-ratio:1/1){
  #hero{bottom:max(36px,env(safe-area-inset-bottom));max-width:none;right:16px}
  #hero h1{font-size:clamp(38px,11vw,64px)}
@@ -90,9 +83,9 @@ header div{display:flex;gap:4px}
 </style>
 <canvas id="gl" tabindex="0" role="img" aria-label="Knjiga sa radovima na stolu. Enter otvara knjigu, strelice levo i desno listaju strane, Escape zatvara."></canvas>
 <div id="fx"></div>
-<div id="lamp" role="status" aria-label="Učitava se"><img src="scene/lamp-off.webp" alt="" width="640" height="1000"><img id="lit" src="scene/lamp-on.webp" alt="" width="640" height="1000"></div>
+<div id="load" role="status" aria-label="Učitava se"></div>
 <header><strong>NIV DESIGN</strong><div><button class="plain" id="bAll">Svi radovi</button><button class="plain" id="bShut">Zatvori knjigu</button><button class="plain" id="bContact">Kontakt</button><button class="solid" id="bTop">Želim sajt</button></div></header>
-<section id="hero"><h1>Pravimo sajtove. Prelistajte ih.</h1><p id="hint">Kliknite knjigu da je otvorite.</p><button class="solid big" id="bWant">Želim sajt</button></section>
+<section id="hero"><h1>Sajtovi koji se pamte.</h1><p id="hint">Kliknite knjigu da je otvorite.</p><button class="solid big" id="bWant">Želim sajt</button></section>
 <button id="tag" aria-label="Otvori vizitku sa kontaktima"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M5 3.5h3.6l1.8 4.6-2.3 1.6a12 12 0 0 0 6.2 6.2l1.6-2.3 4.6 1.8V19a1.7 1.7 0 0 1-1.9 1.7C10.600 20 4 13.400 3.300 5.400A1.700 1.700 0 0 1 5 3.500z"/></svg></i></button>
 <p id="tip">Prevucite stranu ili dodirnite strelicu</p>
 <nav id="bar" aria-label="Listanje"><button id="bPrev" aria-label="Prethodna strana"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Nazad</span></button><button id="bList" aria-label="Svi radovi"><b id="pname"></b><output id="count"></output></button><button id="bNext" aria-label="Sledeća strana"><span>Dalje</span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="bClose">Zatvori</button></nav>
@@ -195,8 +188,8 @@ async function start(saved){
  /* ---- render iz Blendera (Cycles), projektovan na scenu iz iste kamere ----
     c = zatvorena knjiga, o = otvorena. desk = sto, objs = predmeti i knjiga. */
  const small=Math.min(innerWidth,innerHeight)<700||(navigator.deviceMemory||8)<4,portrait=innerWidth<innerHeight,dir=portrait?'scene/p/':small?'scene/m/':'scene/';
- let got=0;const FILES=[dir+'desk-c.webp',dir+'objs-c.webp',dir+'desk-o.webp',dir+'objs-o.webp','scene/page-l.png','scene/page-r.png','scene/props.json'];
- const blobs=await Promise.all(FILES.map(async u=>{const q=await fetch(u);if(!q.ok)throw Error(u);const b=await q.blob();$('lamp').style.setProperty('--warm',(++got/FILES.length*.16).toFixed(3));return b}));
+ const FILES=[dir+'desk-c.webp',dir+'objs-c.webp',dir+'desk-o.webp',dir+'objs-o.webp','scene/page-l.png','scene/page-r.png','scene/props.json','scene/lamp.json'];
+ const blobs=await Promise.all(FILES.map(async u=>{const q=await fetch(u);if(!q.ok)throw Error(u);const b=await q.blob();return b}));
  const photo=await Promise.all(blobs.slice(0,6).map(async(b,i)=>{const im=new Image();im.src=URL.createObjectURL(b);await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=i<4?8:1;t.generateMipmaps=i<4;if(i>3)t.minFilter=THREE.LinearFilter;t.needsUpdate=true;URL.revokeObjectURL(im.src);return t}));
  const [deskC,objsC,deskO,objsO,litL,litR]=photo;
  const shot=(x,y,z,d,e,fov)=>{const c=new THREE.PerspectiveCamera(fov,1,.1,40);c.position.set(x,y+Math.sin(e)*d,z+Math.cos(e)*d);c.lookAt(x,y,z);c.updateMatrixWorld();return new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)};
@@ -215,6 +208,8 @@ async function start(saved){
 
  const desk=mesh(new THREE.PlaneGeometry(14,14),photoMat(deskC,deskO),scene,false);desk.rotation.x=-Math.PI/2;
  const shade=mesh(new THREE.PlaneGeometry(9,7),new THREE.ShadowMaterial({opacity:0,transparent:true,depthWrite:false}),scene,false);shade.rotation.x=-Math.PI/2;shade.position.y=.001;
+ /* stona lampa: na racunaru levo od kafe, na telefonu iza knjige */
+ {const j=JSON.parse(await blobs[7].text()),u=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u(j.p)),3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(u(j.i)),1));const o=new THREE.Mesh(g,photoMat(objsC,objsO));portrait?o.position.set(.74,0,-1.78):o.position.set(-1.40,0,-1.02);scene.add(o)}
  {const raw=Uint8Array.from(atob(JSON.parse(await blobs[6].text()).gzip),c=>c.charCodeAt(0)),b=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[n,m]=new Uint32Array(b,0,2),[x,y,z,k]=new Float32Array(b,8,4),g=new THREE.BufferGeometry();
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,24,m),1));g.setAttribute('position',new THREE.BufferAttribute(new Uint16Array(b,24+m*4,n*3),3,true));const o=new THREE.Mesh(g,photoMat(objsC,objsO));o.position.set(x,y,z);o.scale.setScalar(k);o.frustumCulled=false;scene.add(o)}
 
@@ -393,7 +388,7 @@ async function start(saved){
  fonts.then(()=>{for(const p of[contents,endPage,...cases])p.paint();drawFoil(foil.image.getContext('2d'),1600,1000);foil.needsUpdate=true;wake()});
  saved?.f?.forEach((v,i)=>{$(['fName','fType','fMsg'][i]).value=v});layout();if(saved?.spread)go(saved.spread,saved.side);
  last=performance.now();requestAnimationFrame(frame);
- await $('lit').decode().catch(()=>{});setTimeout(()=>root.classList.add('ready'),Math.max(60,900-performance.now()));
+ setTimeout(()=>root.classList.add('ready'),60);
  cases.forEach(p=>p.still());near();
 }
 const boot=d=>start(d||{}).catch(e=>{console.error(e);root.classList.add('ready','flat');$('hint').textContent='Pogledajte radove pod „Svi radovi“.';$('gl').onclick=()=>{if(!root.classList.contains('open'))$('dAll').showModal()}});
