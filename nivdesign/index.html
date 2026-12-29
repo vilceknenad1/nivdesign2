@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIV DESIGN | Izrada sajtova</title>
+<meta name="description" content="Pravimo sajtove za ordinacije, teretane, centre i firme. Prelistajte naše radove u 3D knjizi i pošaljite upit.">
+<link rel="canonical" href="https://vilceknenad1.github.io/nivdesign/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="NIV DESIGN | Izrada sajtova">
+<meta property="og:description" content="Pravimo sajtove za ordinacije, teretane, centre i firme. Prelistajte naše radove u 3D knjizi i pošaljite upit.">
+<meta property="og:url" content="https://vilceknenad1.github.io/nivdesign/">
+<meta property="og:image" content="https://vilceknenad1.github.io/nivdesign/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--paper:#f3f2ee;--dim:#b9b6af}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:400 16px/1.5 "Inter Tight",Inter,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;font-size:16px;font-weight:500;line-height:1;color:inherit;background:none;border:0;min-height:44px;padding:0 16px;cursor:pointer;border-radius:4px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px;opacity:0;transition:opacity 1.2s}
+.ready #gl{opacity:1}
+header{position:fixed;z-index:2;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,3vw,40px);pointer-events:none;background:linear-gradient(#000b,#0000)}
+header *{pointer-events:auto}
+header strong{font-weight:600;font-size:18px;white-space:nowrap}
+header div{display:flex;gap:4px}
+.solid{background:var(--paper);color:#000}.solid:hover{background:#fff}
+.plain:hover{text-decoration:underline;text-underline-offset:5px}
+#hero{position:fixed;z-index:1;left:clamp(16px,3vw,40px);bottom:clamp(28px,7vh,72px);max-width:min(470px,40vw);pointer-events:none;transition:opacity .5s,transform .8s cubic-bezier(.2,.7,.2,1)}
+#hero h1{margin:0 0 14px;font-weight:500;font-size:clamp(36px,4.6vw,64px);line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+#hero p{margin:0;color:#d6d3cc;font-size:17px;max-width:32ch}
+.open #hero{opacity:0;transform:translateX(-60px);visibility:hidden}
+#hero .big{pointer-events:auto;margin-top:20px;min-height:52px;padding:0 26px;font-size:18px}
+#tag{position:fixed;z-index:1;left:0;top:0;display:flex;align-items:center;gap:10px;padding:0 14px 0 12px;background:#000d;font-size:15px;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s,background .2s}
+#tag.on{opacity:1;visibility:visible}#tag:hover{background:#2a2a28}
+#tag i{width:10px;height:10px;border-radius:50%;background:#e9d9b8;animation:ping 2.4s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 #e9d9b8aa}60%,100%{box-shadow:0 0 0 14px #e9d9b800}}
+</style>
+<canvas id="gl" tabindex="0" role="img" aria-label="Knjiga sa radovima na stolu. Enter otvara knjigu, strelice levo i desno listaju strane, Escape zatvara."></canvas>
+<div id="fx"></div>
+<p id="wait">Palim lampu… <span id="pct"></span></p>
+<header><strong>NIV DESIGN</strong><div><button class="plain" id="bAll">Svi radovi</button><button class="plain" id="bContact">Kontakt</button><button class="solid" id="bTop">Želim sajt</button></div></header>
+<section id="hero"><h1>Pravimo sajtove. Prelistajte ih.</h1><p id="hint">Kliknite knjigu da je otvorite.</p><button class="solid big" id="bWant">Želim sajt</button></section>
+<button id="tag" aria-label="Otvori vizitku sa kontaktima"><i></i><span>Kontakt je na vizitki</span></button>
+<nav id="bar" aria-label="Listanje"><button id="bPrev">Nazad</button><output id="count"></output><button id="bNext">Dalje</button><button id="bClose">Zatvori</button></nav>
+
+<style>
+dialog{color:#000;background:var(--paper);border:0;border-radius:4px;padding:28px;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
+dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 4px;font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.02em}
+dialog p{margin:0 0 18px;color:#55524c}
+dialog :focus-visible{outline-color:#000}
+#rows button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;padding:16px 0;text-align:left;border-top:1px solid #0002;border-radius:0;font-size:19px;line-height:1.25}
+#rows button span{color:#55524c;font-size:16px;font-weight:400}
+#rows button:hover{background:#0000000d}
+dialog .end{display:flex;gap:8px;margin-top:20px}
+.dark{background:#000;color:#fff}
+</style>
+<dialog id="dAll" aria-labelledby="h1"><h2 id="h1">Svi radovi</h2><p>Izaberite rad i knjiga će se otvoriti na njemu.</p><div id="rows"></div><div class="end"><button class="dark" data-x>Zatvori</button></div></dialog>
+<dialog id="dContact" aria-labelledby="h2"><h2 id="h2">NIV DESIGN</h2><p>Web dizajn</p>
+<ul id="people"><li><b>Nenad</b><a href="tel:+381646788808">+381 64 678 8808</a><a href="mailto:nenad@nivdesign.rs">nenad@nivdesign.rs</a></li>
+<li><b>Vlastimir</b><a href="mailto:vlastimir@nivdesign.rs">vlastimir@nivdesign.rs</a></li></ul>
+<div id="foot"><a id="mail" href="mailto:kontakt@nivdesign.rs">kontakt@nivdesign.rs</a><button id="bCopy">Kopiraj</button></div>
+<button id="xCard" data-x aria-label="Vrati vizitku na sto">×</button></dialog>
+<style>
+#dBrief label{display:block;font-weight:500;margin:16px 0 6px}
+#dBrief input,#dBrief textarea,#dBrief select{width:100%;font:400 16px/1.4 inherit;font-family:inherit;font-size:16px;color:#000;background:#fff;border:1px solid #0004;border-radius:4px;padding:11px 12px;min-height:44px}
+#dBrief textarea{resize:vertical;min-height:88px}
+#dBrief .end{flex-wrap:wrap}#dBrief a.dark{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;text-decoration:none;font-weight:500}
+#dBrief small{display:block;margin-top:14px;font-size:15px;color:#55524c}#dBrief small a{color:#000}
+#dContact{width:min(600px,calc(100vw - 28px));padding:32px 34px 22px;border-radius:5px;background:#f1efea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:0 1px 0 #fff inset,0 40px 90px #000,0 8px 24px #0009;overflow:visible}
+#dContact::backdrop{background:#000a}
+#dContact h2{font-weight:600;font-size:30px;letter-spacing:0}#dContact p{margin:0}
+#people{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 24px}
+#people li{display:flex;flex-direction:column}#people b{font-weight:600;font-size:18px}
+#dContact a{color:#000;display:flex;align-items:center;min-height:44px;text-underline-offset:4px;text-decoration-color:#0005}#dContact a:hover{text-decoration-color:#000}
+#foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px;border-top:1px solid #0002;padding-top:8px}
+#mail{font-weight:500;font-size:19px}#foot button{color:#000}#foot button:hover{text-decoration:underline;text-underline-offset:5px}
+#xCard{position:absolute;right:10px;top:10px;width:44px;padding:0;font-size:26px;color:#000}
+</style>
+<dialog id="dBrief" aria-labelledby="h3"><h2 id="h3" tabindex="-1" autofocus style="outline:0">Želim sajt</h2><p>Napišite ukratko šta vam treba, a mi se javljamo sa predlogom.</p>
+<label for="fName">Ime i naziv firme</label><input id="fName" autocomplete="organization" placeholder="Marko, Pekara Zrno">
+<label for="fType">Šta vam treba</label><select id="fType"><option>Nov sajt</option><option>Redizajn postojećeg sajta</option><option>Online prodavnica</option><option>Nisam siguran, treba mi savet</option></select>
+<label for="fMsg">Poruka</label><textarea id="fMsg" placeholder="Čime se bavite i do kada vam treba sajt?"></textarea>
+<div class="end"><a class="dark" id="fSend" href="mailto:kontakt@nivdesign.rs">Pošalji mejlom</a><button id="fCopy">Kopiraj poruku</button><button data-x>Zatvori</button></div>
+<small>Dugme otvara vašu mejl aplikaciju sa spremnom porukom za kontakt@nivdesign.rs. Brže je telefonom: <a href="tel:+381646788808">+381 64 678 8808</a>.</small></dialog>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module">
+/* ===== RADOVI: ovde se dodaju i menjaju =====
+   file: work/ime.mp4 (snimak 16:10) i work/ime.webp (prva slika) */
+const PROJECTS=[
+ {name:'Planet Gym',kind:'Teretana, Beograd',file:'planet'},
+ {name:'Logopedski centar SANO',kind:'Logopedi, Zagreb',file:'sano'},
+ {name:'Batrićević',kind:'Stomatolog, Beograd',file:'batricevic'},
+ {name:'Bamboo centar',kind:'Rani razvoj, Kragujevac',file:'bamboo'},
+ {name:'EN-DIZAJN',kind:'Nameštaj po meri',file:'en'},
+ {name:'Dr Međed',kind:'Stomatolog, Obrenovac',file:'medjed'}
+];
+const STUDIO='NIV DESIGN';
+
+const $=i=>document.getElementById(i),root=document.documentElement;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=x=>{x=clamp(x);return x*x*(3-2*x)};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PW=1280,PH=800,F='"Inter Tight",sans-serif';
+let api=null;
+
+/* ---------- dijalozi (rade i bez 3D-a) ---------- */
+PROJECTS.forEach((p,i)=>{const b=document.createElement('button'),s=document.createElement('span');b.textContent=p.name;s.textContent=p.kind;b.append(s);b.onclick=()=>{if(api){$('dAll').close();api.goCase(i)}};$('rows').append(b)});
+$('bAll').onclick=()=>$('dAll').showModal();
+/* vizitka: raste sa mesta na kom lezi na stolu */
+let cardBox=null;
+function openCard(){const d=$('dContact');d.showModal();$('xCard').focus({preventScroll:true});if(calm||!cardBox)return;const b=d.getBoundingClientRect(),a=cardBox();if(!a)return;
+ d.animate([{transform:`translate(${a.x-b.x-b.width/2}px,${a.y-b.y-b.height/2}px) rotate(-3deg) scale(${a.w/b.width})`,opacity:.2},{opacity:1,offset:.35},{transform:'none',opacity:1}],{duration:620,easing:'cubic-bezier(.2,.8,.2,1)'})}
+$('bContact').onclick=$('tag').onclick=openCard;$('bTop').onclick=$('bWant').onclick=()=>$('dBrief').showModal();
+const brief=()=>`Zdravo,\n\n${$('fName').value.trim()||'(ime i firma)'}\nTreba mi: ${$('fType').value}\n\n${$('fMsg').value.trim()}`;
+$('fSend').onpointerdown=$('fSend').onfocus=$('fSend').onclick=()=>{$('fSend').href='mailto:kontakt@nivdesign.rs?subject='+encodeURIComponent('Upit za sajt: '+$('fType').value)+'&body='+encodeURIComponent(brief())};
+$('fCopy').onclick=async()=>{try{await navigator.clipboard.writeText(brief());$('fCopy').textContent='Kopirano'}catch{$('fMsg').select()}};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('mail').textContent);$('bCopy').textContent='Kopirano'}catch{getSelection().selectAllChildren($('mail'))}};
+
+function lines(c,font,ink,x,y,lh,...t){c.font=font;c.fillStyle=ink;c.textBaseline='alphabetic';c.textAlign='left';t.forEach((s,i)=>c.fillText(s,x,y+i*lh))}
+
+/* ---------- 3D ---------- */
+const THREE=await import('three').catch(()=>null);
+async function start(saved){
+ if(!THREE)throw 0;
+ const fonts=Promise.all(['500 40px "Inter Tight"','600 40px "Inter Tight"'].map(f=>document.fonts.load(f,'Ačćšžđ'))).catch(()=>{});
+ await Promise.race([fonts,new Promise(r=>setTimeout(r,3000))]);
+ const canvas=$('gl'),R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NeutralToneMapping;
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,40);scene.background=new THREE.Color('#000');
+ /* svetlo za ono sto se pomera; miran kadar dolazi iz rendera */
+ const lamp=new THREE.SpotLight('#fff4e6',62,0,.6,1,2);lamp.position.set(-.25,4.3,-2.7);lamp.target.position.set(.45,0,.25);
+ lamp.castShadow=true;lamp.shadow.mapSize.set(2048,2048);lamp.shadow.camera.near=1.5;lamp.shadow.camera.far=9;lamp.shadow.normalBias=.012;lamp.shadow.bias=-.0002;lamp.shadow.radius=9;
+ const fill=new THREE.DirectionalLight('#dfe8ff',.35);fill.position.set(.6,1.5,5.2);scene.add(lamp,lamp.target,fill,new THREE.AmbientLight('#fff',.12));
+
+ /* ---- render iz Blendera (Cycles), projektovan na scenu iz iste kamere ----
+    c = zatvorena knjiga, o = otvorena. desk = sto, objs = predmeti i knjiga. */
+ const small=Math.min(innerWidth,innerHeight)<700||(navigator.deviceMemory||8)<4,portrait=innerWidth<innerHeight,dir=portrait?'scene/p/':small?'scene/m/':'scene/';
+ let got=0;const FILES=[dir+'desk-c.webp',dir+'objs-c.webp',dir+'desk-o.webp',dir+'objs-o.webp','scene/page-l.png','scene/page-r.png','scene/props.json'];
+ const blobs=await Promise.all(FILES.map(async u=>{const q=await fetch(u);if(!q.ok)throw Error(u);const b=await q.blob();$('pct').textContent=Math.round(++got/FILES.length*100)+'%';return b}));
+ const photo=await Promise.all(blobs.slice(0,6).map(async(b,i)=>{const im=new Image();im.src=URL.createObjectURL(b);await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=i<4?8:1;t.generateMipmaps=i<4;if(i>3)t.minFilter=THREE.LinearFilter;t.needsUpdate=true;URL.revokeObjectURL(im.src);return t}));
+ const [deskC,objsC,deskO,objsO,litL,litR]=photo;
+ const shot=(x,y,z,d,e,fov)=>{const c=new THREE.PerspectiveCamera(fov,1,.1,40);c.position.set(x,y+Math.sin(e)*d,z+Math.cos(e)*d);c.lookAt(x,y,z);c.updateMatrixWorld();return new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)};
+ const PC=portrait?shot(.8,0,.22,8.9,1,40):shot(.12,0,.02,5.48,.92,58),PO=portrait?shot(0,.05,.05,6.8,1.24,40):shot(0,.05,.05,4.31,1.2,66),uOpen={value:0};
+ const GL=`uniform sampler2D tC,tO;uniform mat4 pC,pO;uniform float uOpen;varying vec3 vW;
+  vec3 shotAt(sampler2D t,mat4 m){vec4 q=m*vec4(vW,1.);vec2 u=q.xy/q.w*.5+.5;vec2 e=smoothstep(0.,.05,u)*smoothstep(0.,.05,1.-u);return texture2D(t,u).rgb*e.x*e.y;}`;
+ const uni=(a,b)=>({tC:{value:a},tO:{value:b},pC:{value:PC},pO:{value:PO},uOpen});
+ const photoMat=(a,b)=>new THREE.ShaderMaterial({uniforms:uni(a,b),side:THREE.DoubleSide,vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:GL+`void main(){gl_FragColor=vec4(mix(shotAt(tC,pC),shotAt(tO,pO),uOpen),1.);\n#include <colorspace_fragment>\n}`});
+ /* delovi knjige: u mirovanju render, u pokretu pravo svetlo */
+ const uRC={value:1},uRO={value:0};
+ const blendPhoto=(m,gain=1)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni(objsC,objsO),{uRC,uRO});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uRC,uRO;'+GL).replace('#include <tonemapping_fragment>','#include <tonemapping_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,shotAt(tC,pC)*GAIN,uRC);gl_FragColor.rgb=mix(gl_FragColor.rgb,shotAt(tO,pO)*GAIN,uRO);'.replaceAll('GAIN',gain.toFixed(2)))};return m};
+
+ const tex=(w,h,draw,srgb=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+ const std=o=>new THREE.MeshStandardMaterial(o),mesh=(g,m,p,cast=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=true;p&&p.add(o);return o};
+
+ const desk=mesh(new THREE.PlaneGeometry(14,14),photoMat(deskC,deskO),scene,false);desk.rotation.x=-Math.PI/2;
+ const shade=mesh(new THREE.PlaneGeometry(9,7),new THREE.ShadowMaterial({opacity:0,transparent:true,depthWrite:false}),scene,false);shade.rotation.x=-Math.PI/2;shade.position.y=.001;
+ {const raw=Uint8Array.from(atob(JSON.parse(await blobs[6].text()).gzip),c=>c.charCodeAt(0)),b=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[n,m]=new Uint32Array(b,0,2),[x,y,z,k]=new Float32Array(b,8,4),g=new THREE.BufferGeometry();
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,24,m),1));g.setAttribute('position',new THREE.BufferAttribute(new Uint16Array(b,24+m*4,n*3),3,true));const o=new THREE.Mesh(g,photoMat(objsC,objsO));o.position.set(x,y,z);o.scale.setScalar(k);o.frustumCulled=false;scene.add(o)}
+
+ /* ---- knjiga ---- */
+ const W=1.6,H=1,T=.075,CT=.024,M=T+CT,E=.003,N=30,J=10,LEAVES=Math.ceil((PROJECTS.length)/2),TURNS=LEAVES+1;
+ const book=new THREE.Group();scene.add(book);
+ const hinge=new THREE.Group();hinge.position.y=M;book.add(hinge);
+ const left=new THREE.Group();hinge.add(left);
+ const bump=s=>.2*s*(1-s)**3*(1-Math.exp(-s*14));
+
+ const cover=blendPhoto(std({color:'#070707',roughness:.75}),.5);
+ function board(w,h,t){const r=.018,b=.006,s=new THREE.Shape(),x=w/2-b,y=h/2-b;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:t-2*b,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:4});g.translate(0,0,-t/2+b);g.rotateX(-Math.PI/2);return g}
+ const BW=W+.035,BH=H+.06;
+ const back=mesh(board(BW,BH,CT),cover,hinge);back.position.set(BW/2,-T-CT/2,0);
+ const front=mesh(board(BW,BH,CT),cover,left);front.position.set(BW/2,T+CT/2+E*(LEAVES+1),0);
+ const spine=mesh(board(2*M+.02,BH,CT*.8),cover,hinge);
+ const drawFoil=(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='500 300px '+F;c.letterSpacing='-10px';c.fillText('Radovi',90,820);c.letterSpacing='0px';c.font='600 84px '+F;c.fillText(STUDIO,104,154);c.fillRect(108,190,w-216,4)},foil=tex(1600,1000,drawFoil,false);
+ const print=mesh(new THREE.PlaneGeometry(W,H),std({color:'#e9e7e1',roughness:.5,alphaMap:foil,transparent:true,emissive:'#fff',emissiveIntensity:.1}),left,false);print.rotation.x=-Math.PI/2;print.position.set(BW/2,T+CT+E*(LEAVES+1)+.0012,0);
+
+ /* listovi hartije */
+ const idx=[];for(let j=0;j<J;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ function sheet(){const g=new THREE.BufferGeometry(),n=(N+1)*(J+1),uv=new Float32Array(n*2),ub=new Float32Array(n*2);
+  for(let j=0;j<=J;j++)for(let i=0;i<=N;i++){const k=(j*(N+1)+i)*2;uv[k]=i/N;ub[k]=1-i/N;uv[k+1]=ub[k+1]=1-j/J}
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);
+  const b=new THREE.BufferGeometry();b.setAttribute('position',g.attributes.position);b.setAttribute('normal',g.attributes.normal);b.setAttribute('uv',new THREE.BufferAttribute(ub,2));b.setIndex(idx);return[g,b]}
+ /* p: 0 = desno, 1 = levo. Slobodna ivica vodi, koren kasni, pa se papir savija. */
+ const LEAD=.55,lead=(p,s)=>ss(p*(1+LEAD)-LEAD*(1-s));
+ function bend(g,p,dir,peel,pv,open,yR,yL,flip){const a=g.attributes.position.array,ds=W/N;
+  for(let j=0;j<=J;j++){const v=j/J,w=peel*(.35+.65*(1-Math.min(1,Math.abs(v-pv)*1.5))),q=dir>0?Math.max(p,w):Math.min(p,1-w);let x=0,y=0;
+   for(let i=0;i<=N;i++){const s=i/N,k=(j*(N+1)+i)*3;
+    if(i){const m=(i-.5)/N,A=Math.PI*(dir>0?lead(q,m):1-lead(1-q,m));x+=Math.cos(A)*ds;y+=Math.sin(A)*ds}
+    a[k]=x;a[k+1]=(y+bump(s)*open)*(flip?-1:1)+mix(yR,yL,p);if(flip)a[k]=-x;a[k+2]=(v-.5)*H}}
+  g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.boundingSphere=null}
+
+ /* strane = platna koja se crtaju samo kad treba */
+ class Page{constructor(draw,project){this.c=document.createElement('canvas');this.c.width=PW;this.c.height=PH;this.x=this.c.getContext('2d');this.draw=draw;this.project=project;this.t=1.2;
+   this.tex=new THREE.CanvasTexture(this.c);this.tex.colorSpace=THREE.SRGBColorSpace;this.tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+   this.mat=std({map:this.tex,roughness:.62,emissive:'#fff',emissiveMap:this.tex,emissiveIntensity:.12,shadowSide:THREE.DoubleSide});
+   const u=this.u={lit:{value:litR},rest:{value:0}};this.mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D lit;uniform float rest;').replace('#include <tonemapping_fragment>','#include <tonemapping_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,diffuseColor.rgb*(texture2D(lit,vMapUv).rgb*.94+.06),rest);')};this.paint()}
+  paint(){if(this.video&&this.video.readyState>1&&(this.on||this.video.currentTime>0)){const v=this.video,s=Math.max(PW/v.videoWidth,PH/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;this.x.drawImage(v,(PW-w)/2,(PH-h)/2,w,h)}else this.draw.call(this,this.x,this.t);this.tex.needsUpdate=true}
+  /* prvo slika, a snimak tek kad je strana blizu */
+  still(){if(!this.project||this.img)return;const m=this.img=new Image();m.onload=()=>{this.ok=true;this.paint();wake()};m.src='work/'+this.project.file+'.webp'}
+  async load(){this.still();if(!this.project||this.video||this.busy)return;this.busy=true;try{const q=await fetch('work/'+this.project.file+'.mp4');if(!q.ok)throw 0;const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'auto',src:URL.createObjectURL(new Blob([await q.blob()],{type:'video/mp4'}))});v.setAttribute('playsinline','');v.onloadeddata=()=>{this.video=v;if(this.on)v.play().catch(()=>{});wake()};v.load()}catch{this.busy=false}}
+  play(on){if(this.on===on)return;this.on=on;if(this.video)on?this.video.play().catch(()=>{}):this.video.pause()}}
+ let hotRow=-1;
+ const contents=new Page(c=>{c.fillStyle='#f3f2ee';c.fillRect(0,0,PW,PH);c.fillStyle='#000';c.textBaseline='alphabetic';c.textAlign='left';c.font='500 96px '+F;c.letterSpacing='-3px';c.fillText('Sadržaj',56,122);c.letterSpacing='0px';
+  PROJECTS.slice(0,6).forEach((p,i)=>{const y=176+i*98;if(hotRow===i){c.fillStyle='#000';c.fillRect(32,y,PW-64,98)}else{c.fillStyle='#0003';c.fillRect(56,y,PW-112,2)}c.fillStyle=hotRow===i?'#fff':'#000';c.font='500 46px '+F;c.fillText(p.name,56,y+65);c.globalAlpha=.65;c.font='400 34px '+F;c.textAlign='right';c.fillText(p.kind,PW-56,y+63);c.textAlign='left';c.globalAlpha=1})});
+ const endBtn=[{r:[56,560,360,110],t:'Želim sajt',f:()=>$('dBrief').showModal()},{r:[440,560,400,110],t:'Zatvori knjigu',f:()=>go(0)}];
+ const endPage=new Page(c=>{c.fillStyle='#f3f2ee';c.fillRect(0,0,PW,PH);lines(c,'500 116px '+F,'#000',56,220,118,'Sledeća strana','je za vaš','sajt.');endBtn.forEach((b,i)=>{const[x,y,w,h]=b.r;c.beginPath();c.roundRect(x,y,w,h,8);c.fillStyle=i?'#dcdad3':'#000';c.fill();c.fillStyle=i?'#000':'#fff';c.font='500 42px '+F;c.textAlign='center';c.fillText(b.t,x+w/2,y+64);c.textAlign='left'})});
+ const cases=PROJECTS.map(p=>new Page(function(c){if(this.ok)return c.drawImage(this.img,0,0,PW,PH);c.fillStyle='#e4e2dc';c.fillRect(0,0,PW,PH);lines(c,'500 84px '+F,'#000',56,PH/2,90,p.name)},p));
+ /* parovi [leva, desna] za svaki otvoreni polozaj */
+ const pages=[contents,...cases];if(pages.length%2===0);else pages.push(new Page(c=>{c.fillStyle='#f3f2ee';c.fillRect(0,0,PW,PH)}));pages.push(endPage);
+ if(pages.length%2)pages.splice(-1,0);
+ const L_=[],R_=[];L_[1]=contents;for(let i=0;i<LEAVES;i++){R_[i+1]=cases[i*2];L_[i+2]=cases[i*2+1]||pages[pages.length-2]}R_[TURNS]=endPage;
+
+ const paper=blendPhoto(std({color:'#d8d6d0',roughness:.9}));
+ const block=(y0,sign,parent)=>{const g=new THREE.BoxGeometry(W-.004,T,H-.004,N,1,1);g.translate(W/2,y0,0);const m=mesh(g,paper,parent),a=g.attributes.position,b=a.array.slice();
+  m.userData.set=o=>{for(let i=0;i<a.count;i++){const y=b[i*3+1];if(sign*(y-y0)>0)a.array[i*3+1]=y+sign*(bump(clamp(b[i*3]/W))*o-.0012)}a.needsUpdate=true};return m};
+ const blR=block(-T/2,1,hinge),blL=block(T/2+E*(LEAVES+1),-1,left);
+ const plug=mesh(new THREE.BoxGeometry(W-.004,E*4,H-.004),paper,hinge,false);plug.position.set(W/2,E*2,0);
+ const mk=()=>{const[f,b]=sheet();return{f,b}};
+ const endS=mk(),conS=mk();const endM=mesh(endS.f,endPage.mat,hinge,false);let conM;
+ {conM=mesh(conS.b,contents.mat,left,false);contents.mat.side=THREE.BackSide}
+ const leaves=Array.from({length:LEAVES},(_,i)=>{const s=mk(),a=R_[i+1],b=L_[i+2];b.mat.side=THREE.BackSide;s.m=[mesh(s.f,a.mat,hinge),mesh(s.b,b.mat,hinge,false)];return s});
+
+ L_.forEach(p=>{if(p)p.u.lit.value=litL});
+
+ /* para iznad kafe */
+ const uT={value:0},steam=new THREE.Mesh(new THREE.PlaneGeometry(.62,1.15,1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:uT,k:{value:1}},vertexShader:`varying vec2 u;void main(){u=uv;vec4 c=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.);vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);vec3 s=normalize(cross(up,vec3(0.,0.,1.)));gl_Position=projectionMatrix*vec4(c.xyz+s*position.x+up*(position.y+.52),1.);}`,
+  fragmentShader:`varying vec2 u;uniform float t;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fb(vec2 p){return n(p)*.55+n(p*2.1+3.)*.28+n(p*4.3+9.)*.17;}
+  void main(){float y=u.y,x=(u.x-.5)*2.;x+=(fb(vec2(y*2.2-t*.28,t*.07))-.5)*1.1*y;float w=mix(.42,.8,y);
+   float a=fb(vec2(x*2.6+fb(vec2(x*2.,y*2.-t*.3))*1.6,y*2.3-t*.34));a=smoothstep(.34,.74,a);
+   a*=smoothstep(w,w*.15,abs(x))*smoothstep(0.,.16,y)*smoothstep(1.,.30,y);gl_FragColor=vec4(vec3(.93,.95,1.),a*.42);}`}));
+ steam.position.set(-.42,.285,-1.22);steam.renderOrder=5;steam.frustumCulled=false;if(!calm)scene.add(steam);
+
+ /* tekst na vizitkama, odvojen da moze da se menja */
+ const cardT=tex(1000,580,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='600 92px '+F;c.fillText(STUDIO,64,136);c.font='400 44px '+F;c.fillText('Web dizajn',66,200);c.font='500 46px '+F;c.fillText('+381 64 678 8808',66,h-116);c.fillText('kontakt@nivdesign.rs',66,h-56)},false);
+ const ct=new THREE.Mesh(new THREE.PlaneGeometry(.5,.29),new THREE.MeshBasicMaterial({color:'#0b0b0b',alphaMap:cardT,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));ct.rotation.set(-Math.PI/2,0,.06);ct.position.set(1.80,.0212,1.02);scene.add(ct);
+
+ /* ---- stanje ---- */
+ const turns=Array.from({length:TURNS},()=>({p:0,to:0,a:0,t:1,wait:0,dir:1}));
+ let spread=0,side=0,tall=false,peel={i:-1,v:.5,k:0,dir:1},drag=null,over=null,touch=matchMedia('(hover:none)').matches,play=null,alive=2,last=0,acc=0;
+ const lean={x:0,y:0,tx:0,ty:0},view={x:0,y:0,z:0,d:9,e:1,s:0},want={...view};let first=true;
+ /* gde je vizitka na ekranu */
+ const CX=1.80,CZ=1.02,pv=new THREE.Vector3(),onScreen=(x,z)=>{pv.set(x,.02,z).project(cam);return{x:(pv.x*.5+.5)*innerWidth,y:(.5-pv.y*.5)*innerHeight}};
+ cardBox=()=>{const a=onScreen(CX-.25,CZ),b=onScreen(CX+.25,CZ);return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,w:Math.hypot(b.x-a.x,b.y-a.y)}};
+ const overCard=e=>{m2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(m2,cam);pl.set(up,-.02);return ray.ray.intersectPlane(pl,hit)&&Math.abs(hit.x-CX+.015)<.30&&hit.z>CZ-.27&&hit.z<CZ+.17};
+ function placeTag(){const t=$('tag'),p=onScreen(CX-.27,CZ-.25),w=t.offsetWidth,ok=spread===0&&!drag;t.classList.toggle('on',ok);if(ok)t.style.transform=`translate(${Math.round(Math.min(innerWidth-w-12,Math.max(12,p.x)))}px,${Math.round(p.y-48)}px)`}
+ const wake=()=>{if(alive<=0){last=performance.now();requestAnimationFrame(frame)}alive=3};
+ function go(n,s){n=clamp(n,0,TURNS);const fwd=n>spread;let k=0;const order=[...turns.keys()];if(!fwd)order.reverse();
+  for(const i of order){const T=turns[i],to=i<n?1:0;if(T.to===to&&T.p===to)continue;if(T.p<=0||T.p>=1)T.dir=to?1:-1;T.a=T.p;T.to=to;T.t=0;T.wait=calm?0:k++*.13;T.dur=calm?.01:mix(.45,1.15,Math.abs(to-T.p))}
+  spread=n;side=s??(fwd?0:1);if(n===0)side=0;peel.k=0;peel.i=-1;hotRow=-1;contents.paint();ui();aim();near();wake()}
+ const near=()=>{for(const k of spread?[spread,spread+1]:[1])[L_[k],R_[k]].forEach(p=>p?.load())};
+ function next(){if(spread===0)return go(1,0);if(tall&&side===0){side=1;ui();aim();return wake()}if(spread<TURNS)go(spread+1,0)}
+ function prev(){if(tall&&side===1&&spread){side=0;ui();aim();return wake()}if(spread>0)go(spread-1,1)}
+ const goCase=i=>{const s=(i>>1)+1+(i%2);go(s,i%2?0:1);canvas.focus({preventScroll:true})};
+ api={goCase};
+ function ui(){root.classList.toggle('open',spread>0);$('bPrev').disabled=spread===0;$('bNext').disabled=spread===TURNS&&(!tall||side===1);
+  const a=(spread-1)*2,s=tall?a+side+1:0,n=TURNS*2;tagged=false;$('count').textContent=spread?(tall?`${s} / ${n}`:`${a+1}–${a+2} / ${n}`):'';
+  const pg=spread?[L_[spread],R_[spread]].map(p=>p.project?.name).filter(Boolean).join(', '):'';canvas.setAttribute('aria-label',spread?`Otvorena knjiga. ${spread===1?'Sadržaj. ':''}${pg}`:'Zatvorena knjiga sa radovima. Enter je otvara, strelice listaju, Escape zatvara.')}
+ function aim(){const as=cam.aspect,h=Math.tan(cam.fov*Math.PI/360),fit=(w,t)=>Math.max(w/2/h/as,t/2/h);
+  if(!spread)Object.assign(want,tall?{x:.80,y:0,z:.22,d:fit(2.3,3.9),e:1.0,s:0}:{x:.12,y:0,z:.02,d:fit(4.7,2.75),e:.92,s:0});
+  else Object.assign(want,tall?{x:0,s:side?W/2:-W/2,y:.05,z:.05,d:fit(1.78,1.5),e:1.24}:{x:0,y:.05,z:.05,d:fit(3.7,1.55),e:1.2,s:0});
+  if(first){Object.assign(view,want);first=false}}
+ function layout(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,touch?1.75:2));R.setSize(w,h,false);cam.aspect=w/h;tall=w/h<1;cam.updateProjectionMatrix();
+  $('hint').textContent=touch?'Dodirnite knjigu da je otvorite.':'Kliknite knjigu da je otvorite.';ui();aim();wake()}
+
+ /* ---- pokazivac ---- */
+ const ray=new THREE.Raycaster(),m2=new THREE.Vector2(),pl=new THREE.Plane(),up=new THREE.Vector3(0,1,0),hit=new THREE.Vector3();
+ function at(e){m2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(m2,cam);const y=spread?M+.02:2*M;pl.set(up,-y);if(!ray.ray.intersectPlane(pl,hit))return null;book.worldToLocal(hit);return{x:hit.x,z:hit.z,in:Math.abs(hit.z)<H/2+.03&&(spread?Math.abs(hit.x)<W+.03:hit.x>-.05&&hit.x<BW)}}
+ function target(h){if(!h||!h.in||!spread)return{};const pg=h.x>0?R_[spread]:L_[spread],u=(h.x>0?h.x/W:1+h.x/W)*PW,v=(h.z/H+.5)*PH;let row=-1,btn=null;
+  if(pg===contents){const r=Math.floor((v-176)/98);if(r>=0&&r<Math.min(6,PROJECTS.length))row=r}
+  if(pg===endPage)btn=endBtn.find(({r})=>u>r[0]&&u<r[0]+r[2]&&v>r[1]&&v<r[1]+r[3]);return{pg,row,btn}}
+ const moving=()=>turns.some(t=>t.t<1);
+ function hover(e){const h=at(e),t=target(h);over=t.pg||null;let r=t.row??-1;if(r!==hotRow){hotRow=r;contents.paint()}
+  peel.i=-1;if(h&&h.in&&!moving()&&!t.btn){const ed=clamp((Math.abs(h.x)/W-.72)/.28);
+   if(spread&&h.x>0&&spread<TURNS)Object.assign(peel,{i:spread,dir:1,v:h.z/H+.5,g:ed*.17});else if(spread>1&&h.x<0)Object.assign(peel,{i:spread-1,dir:-1,v:h.z/H+.5,g:ed*.17})}
+  canvas.style.cursor=drag?.on?'grabbing':!h?.in&&overCard(e)?'pointer':h?.in&&(!spread||r>=0||t.btn||(h.x<0?spread>=1:spread<TURNS))?'pointer':'default'}
+ canvas.addEventListener('pointerdown',e=>{if(e.button)return;touch=e.pointerType==='touch';const h=at(e);drag={x:e.clientX,y:e.clientY,h,on:false,id:e.pointerId};canvas.setPointerCapture(e.pointerId);wake()});
+ canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'){touch=false;lean.tx=e.clientX/innerWidth*2-1;lean.ty=e.clientY/innerHeight*2-1}
+  if(drag){const dx=e.clientX-drag.x;
+   if(!drag.on&&Math.abs(dx)>8&&!drag.swipe){const rt=drag.h&&drag.h.x>0,h=drag.h;
+    const i=h?.in&&!moving()?(rt&&dx<0&&spread<TURNS?spread:!rt&&dx>0&&spread>0?spread-1:-1):-1;
+    if(i>=0){drag.on=true;drag.i=i;const T=turns[i];T.dir=rt?1:-1;T.t=1;drag.x0=Math.max(.5,Math.abs(h.x))*(rt?1:-1);drag.want=T.p;peel.i=-1;if(!spread)root.classList.add('open')}else drag.swipe=true}
+   if(drag.on){const h=at(e);if(h){const q=clamp((drag.x0-h.x)/(drag.x0+(drag.x0>0?W:-W)));drag.want=drag.x0>0?Math.acos(1-2*q)/Math.PI:1-Math.acos(1-2*q)/Math.PI}canvas.style.cursor='grabbing'}}
+  else if(e.pointerType!=='touch')hover(e);wake()});
+ /* prozori se otvaraju tek na click, da isti dodir ne pogodi link u njima */
+ let onClick=null;canvas.addEventListener('click',()=>{const f=onClick;onClick=null;f?.()});
+ const drop=e=>{onClick=null;if(!drag)return;const d=drag;drag=null;const dx=e.clientX-d.x;
+  if(d.on){const f=d.x0>0,p=turns[d.i].p,go1=e.type!=='pointercancel'&&(f?(d.want>.42||dx<-90):(d.want<.58||dx>90));const n=f?(go1?d.i+1:d.i):(go1?d.i:d.i+1);turns[d.i].to=-1;const s=n===spread?side:f?0:1;if(n===spread)spread+=0;go(n,s)}
+  else if(e.type==='pointercancel');
+  else if(d.swipe){if(spread&&Math.abs(dx)>40)dx<0?next():prev()}
+  else{const h=d.h,t=target(h);if(!h?.in){if(overCard(e))onClick=openCard;return}if(!spread)return go(1,0);if(t.row>=0)return goCase(t.row);if(t.btn){onClick=t.btn.f;return}h.x>0?(side=1,next()):(side=0,prev())}
+  wake()};
+ canvas.addEventListener('pointerup',drop);canvas.addEventListener('pointercancel',drop);
+ canvas.addEventListener('pointerleave',()=>{over=null;peel.i=-1;lean.tx=lean.ty=0;wake()});
+ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key==='Escape')go(0);else if((e.key==='Enter'||e.key===' ')&&e.target===canvas&&!spread)go(1,0);else return;e.preventDefault()});
+ $('bNext').onclick=next;$('bPrev').onclick=prev;$('bClose').onclick=()=>go(0);
+ addEventListener('resize',layout);
+
+ /* ---- petlja: crta samo dok se nesto pomera ---- */
+ let stamp='',tagged=false;
+ /* ako iznad strane leti drugi list, neka na nju padne prava senka */
+ const dim=()=>{let m=0;for(let i=1;i<TURNS;i++){const p=turns[i].p;m=Math.max(m,p*(1-p)*4)}return 1-ss(m/.6)};
+ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;let busy=false;uT.value=(uT.value+dt)%600;
+  for(const T of turns)if(T.t<1){busy=true;if((T.wait-=dt)>0)continue;T.t=Math.min(1,T.t+dt/T.dur);const e=T.t<.5?4*T.t**3:1-(-2*T.t+2)**3/2;T.p=T.t===1?T.to:mix(T.a,T.to,e)}
+  if(drag?.on){const T=turns[drag.i];T.p=mix(T.p,drag.want,1-Math.exp(-dt*16));busy=true}
+  const pk=peel.i>=0?peel.g:0;if(Math.abs(pk-peel.k)>.0005){peel.k=mix(peel.k,pk,1-Math.exp(-dt*10));if(peel.i>=0)peel.li=peel.i;busy=true}else peel.k=pk;
+  const op=turns[0].p,cf=1-Math.exp(-dt*(calm?60:3.4));
+  for(const k in view){const d=want[k]-view[k];if(Math.abs(d)>.0008){view[k]+=d*cf;busy=true}else view[k]=want[k]}
+  for(const k of['x','y']){const g=calm?0:lean['t'+k],d=g-lean[k];if(Math.abs(d)>.001){lean[k]+=d*(1-Math.exp(-dt*4));busy=true}}
+  const key=turns.map(t=>t.p.toFixed(5)).join()+peel.k.toFixed(4)+peel.v.toFixed(2)+peel.li;
+  if(key!==stamp){stamp=key;const o=ss(op);left.rotation.z=Math.PI*op;left.position.y=0;book.rotation.y=mix(.13,0,ss(op));
+   const sa=Math.PI*(1+op/2),r=mix(CT*.4,M-CT*.4,op);spine.position.set(Math.cos(sa)*r,Math.sin(sa)*r,0);spine.rotation.z=Math.PI/2*(1+op);
+   plug.visible=op<.002;endM.visible=conM.visible=!plug.visible;blR.userData.set(o);blL.userData.set(o);bend(endS.f,0,1,0,.5,o,0,0);bend(conS.f,1,1,0,.5,o,E*(LEAVES+1),E*(LEAVES+1),true);
+   leaves.forEach((s,i)=>{s.m.forEach(m=>m.visible=!plug.visible);const T=turns[i+1],pe=peel.li===i+1&&T.t>=1&&!(drag?.on&&drag.i===i+1);bend(s.f,T.p,pe?peel.dir:T.dir,pe?peel.k:0,peel.v,o,(LEAVES-i)*E,-(LEAVES-1-i)*E)});R.shadowMap.needsUpdate=true;
+   const mv=clamp(turns.reduce((a,t)=>Math.max(a,t.p*(1-t.p)*4),0));uOpen.value=ss(op);uRC.value=1-ss(op/.12);uRO.value=ss((op-.88)/.12);shade.material.opacity=.62*mv;
+   /* strana je u miru ako je njen list legao; senka lista u pokretu je pravo svetlo */
+   const near1=t=>1-ss(t*(1-t)*4/.35);L_.forEach((p,i)=>{if(p)p.u.rest.value=(i===1?uRO.value:near1(turns[i-1].p)*uRO.value)*dim(i,-1)});R_.forEach((p,i)=>{if(p)p.u.rest.value=(i===TURNS?uRO.value:near1(turns[i].p)*uRO.value)*dim(i,1)})}
+  /* video krece na hover, a na telefonu na strani koju gledas */
+  let pg=null;if(spread&&!moving()&&!drag?.on&&!calm)pg=touch?(tall?(side?R_:L_)[spread]:R_[spread]):over;if(pg&&!pg.project)pg=null;
+  if(pg!==play){play?.play(false);play=pg;pg?.play(true)}
+  if(play){busy=true;acc+=dt;if(acc>1/31){play.t+=acc;acc=0;play.paint()}}
+  const e=view.e-lean.y*.05,a=lean.x*.09;cam.position.set(view.x+Math.sin(a)*Math.cos(e)*view.d,view.y+Math.sin(e)*view.d,view.z+Math.cos(a)*Math.cos(e)*view.d);cam.lookAt(view.x,view.y,view.z);
+  cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=view.s/(view.d*Math.tan(cam.fov*Math.PI/360)*cam.aspect);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+   R.render(scene,cam);if(busy||!tagged){tagged=true;placeTag()}alive=busy?3:alive-1;if(alive>0)requestAnimationFrame(frame);else{alive=0;puff()}}
+ /* dok sve miruje, para se crta oko 24 puta u sekundi da stedi bateriju */
+ let pt=0;function puff(){clearTimeout(pt);if(!calm&&!document.hidden&&!document.querySelector('dialog[open]'))pt=setTimeout(()=>{if(alive<=0){last=performance.now()-40;alive=1;requestAnimationFrame(frame)}},24)}
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',wake));
+ document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(pt):wake());
+ R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+ fonts.then(()=>{for(const p of[contents,endPage,...cases])p.paint();drawFoil(foil.image.getContext('2d'),1600,1000);foil.needsUpdate=true;wake()});
+ saved?.f?.forEach((v,i)=>{$(['fName','fType','fMsg'][i]).value=v});layout();if(saved?.spread)go(saved.spread,saved.side);
+ last=performance.now();requestAnimationFrame(frame);
+ setTimeout(()=>root.classList.add('ready'),60);
+ cases.forEach(p=>p.still());near();
+}
+const boot=d=>start(d||{}).catch(e=>{console.error(e);root.classList.add('ready');$('hint').textContent='Tvoj uređaj ne prikazuje 3D knjigu. Radovi su pod „Svi radovi“.'});
+boot();
+</script>
+</body>
+</html>
