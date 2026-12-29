@@ -4,13 +4,13 @@ Portfolio sajt u obliku 3D knjige. Statičan sajt, bez instalacije i bez build k
 
 ## Objavljivanje na GitHub Pages
 
-1. Napravi javni repozitorijum sa imenom `nivdesign`.
+1. Napravi javni repozitorijum sa imenom `nivdesign2`.
 2. Otpremi ceo sadržaj ovog foldera, tako da `index.html` bude u korenu.
 3. Settings, Pages, Source: Deploy from a branch, grana `main`, folder `/ (root)`, Save.
-4. Posle minut-dva sajt je na https://vilceknenad1.github.io/nivdesign/
+4. Posle minut-dva sajt je na https://vilceknenad1.github.io/nivdesign2/
 
 Ako repozitorijum nazoveš drugačije ili povežeš svoj domen, promeni adresu
-`https://vilceknenad1.github.io/nivdesign/` na vrhu fajla `index.html` (canonical, og:url, og:image).
+`https://vilceknenad1.github.io/nivdesign2/` na vrhu fajla `index.html` (canonical, og:url, og:image).
 
 ## Izmene
 

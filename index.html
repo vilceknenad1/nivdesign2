@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NIV DESIGN | Izrada sajtova</title>
 <meta name="description" content="Pravimo sajtove za ordinacije, teretane, centre i firme. Prelistajte naše radove u 3D knjizi i pošaljite upit.">
-<link rel="canonical" href="https://vilceknenad1.github.io/nivdesign/">
+<link rel="canonical" href="https://vilceknenad1.github.io/nivdesign2/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
@@ -13,8 +13,8 @@
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="NIV DESIGN | Izrada sajtova">
 <meta property="og:description" content="Pravimo sajtove za ordinacije, teretane, centre i firme. Prelistajte naše radove u 3D knjizi i pošaljite upit.">
-<meta property="og:url" content="https://vilceknenad1.github.io/nivdesign/">
-<meta property="og:image" content="https://vilceknenad1.github.io/nivdesign/og.jpg">
+<meta property="og:url" content="https://vilceknenad1.github.io/nivdesign2/">
+<meta property="og:image" content="https://vilceknenad1.github.io/nivdesign2/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
@@ -47,6 +47,20 @@ header div{display:flex;gap:4px}
 #tag.on{opacity:1;visibility:visible}#tag:hover{background:#2a2a28}
 #tag i{width:10px;height:10px;border-radius:50%;background:#e9d9b8;animation:ping 2.4s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 #e9d9b8aa}60%,100%{box-shadow:0 0 0 14px #e9d9b800}}
+#bar{position:fixed;z-index:2;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;background:#000;border-radius:6px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;white-space:nowrap}
+.open #bar{opacity:1;visibility:visible}
+#bar button:disabled{opacity:.35;cursor:default}
+#bar output{min-width:9ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--dim);font-size:15px}
+#fx{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 45%,#000a 115%)}
+#wait{position:fixed;inset:auto 0 45%;text-align:center;color:var(--dim)}
+.ready #wait{display:none}
+@media(max-aspect-ratio:1/1){
+ #hero{bottom:max(36px,env(safe-area-inset-bottom));max-width:none;right:16px}
+ #hero h1{font-size:clamp(38px,11vw,64px)}
+ .open #hero{transform:translateY(30px)}
+}
+@media(max-width:560px){#bContact{display:none}}
+@media(max-width:420px){header button{padding:0 12px}#bar button{padding:0 13px}}
 </style>
 <canvas id="gl" tabindex="0" role="img" aria-label="Knjiga sa radovima na stolu. Enter otvara knjigu, strelice levo i desno listaju strane, Escape zatvara."></canvas>
 <div id="fx"></div>
