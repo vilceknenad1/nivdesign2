@@ -78,11 +78,14 @@ dialog p{margin:0 0 18px;color:#55524c}
 dialog :focus-visible{outline-color:#000}
 #rows button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;padding:16px 0;text-align:left;border-top:1px solid #0002;border-radius:0;font-size:19px;line-height:1.25}
 #rows button span{color:#55524c;font-size:16px;font-weight:400}
+#rows video{display:block;width:100%;aspect-ratio:16/10;border-radius:3px;margin-bottom:16px}
+.flat #gl{background:url(scene/still.webp) 50%/cover;cursor:pointer}
+@media(max-aspect-ratio:1/1){.flat #gl{background-image:url(scene/still-p.webp)}}
 #rows button:hover{background:#0000000d}
 dialog .end{display:flex;gap:8px;margin-top:20px}
 .dark{background:#000;color:#fff}
 </style>
-<dialog id="dAll" aria-labelledby="h1"><h2 id="h1">Svi radovi</h2><p>Izaberite rad i knjiga će se otvoriti na njemu.</p><div id="rows"></div><div class="end"><button class="dark" data-x>Zatvori</button></div></dialog>
+<dialog id="dAll" aria-labelledby="h1"><h2 id="h1">Svi radovi</h2><p>Izaberite rad koji želite da pogledate.</p><div id="rows"></div><div class="end"><button class="dark" data-x>Zatvori</button></div></dialog>
 <dialog id="dContact" aria-labelledby="h2"><h2 id="h2">NIV DESIGN</h2><p>Web dizajn</p>
 <ul id="people"><li><b>Nenad</b><a href="tel:+381646788808">+381 64 678 8808</a><a href="mailto:nenad@nivdesign.rs">nenad@nivdesign.rs</a></li>
 <li><b>Vlastimir</b><a href="mailto:vlastimir@nivdesign.rs">vlastimir@nivdesign.rs</a></li></ul>
@@ -132,7 +135,7 @@ const PW=1280,PH=800,F='"Inter Tight",sans-serif';
 let api=null;
 
 /* ---------- dijalozi (rade i bez 3D-a) ---------- */
-PROJECTS.forEach((p,i)=>{const b=document.createElement('button'),s=document.createElement('span');b.textContent=p.name;s.textContent=p.kind;b.append(s);b.onclick=()=>{if(api){$('dAll').close();api.goCase(i)}};$('rows').append(b)});
+PROJECTS.forEach((p,i)=>{const b=document.createElement('button'),s=document.createElement('span');b.textContent=p.name;s.textContent=p.kind;b.append(s);b.onclick=()=>{if(api){$('dAll').close();return api.goCase(i)}const had=b.nextElementSibling?.tagName==='VIDEO';$('rows').querySelectorAll('video').forEach(v=>v.remove());if(!had){const v=document.createElement('video');Object.assign(v,{src:'work/'+p.file+'.mp4',poster:'work/'+p.file+'.webp',muted:true,loop:true,autoplay:true,playsInline:true});b.after(v)}};$('rows').append(b)});
 $('bAll').onclick=()=>$('dAll').showModal();
 /* vizitka: raste sa mesta na kom lezi na stolu */
 let cardBox=null;
@@ -366,7 +369,7 @@ async function start(saved){
  setTimeout(()=>root.classList.add('ready'),60);
  cases.forEach(p=>p.still());near();
 }
-const boot=d=>start(d||{}).catch(e=>{console.error(e);root.classList.add('ready');$('hint').textContent='Tvoj uređaj ne prikazuje 3D knjigu. Radovi su pod „Svi radovi“.'});
+const boot=d=>start(d||{}).catch(e=>{console.error(e);root.classList.add('ready','flat');$('hint').textContent='Pogledajte radove pod „Svi radovi“.';$('gl').onclick=()=>{if(!root.classList.contains('open'))$('dAll').showModal()}});
 boot();
 </script>
 </body>
